@@ -1,13 +1,15 @@
 "use client";
 /* ══════════════════════════════════════════════════════════════════════════
    OMAR — Portfolio · Next.js App Router page
+   ⚠ DEPLOY NOTE: save this file as app/page.js and DELETE app/page.tsx.
+   Next.js type-checks only .ts/.tsx — this JavaScript page builds as-is.
    Logo: /assets/logo.png · 3D: three.js + @react-three/fiber + drei
    ══════════════════════════════════════════════════════════════════════════
    IMPORTS
 ══════════════════════════════════════════════════════════════════════════ */
 import {
   useState, useEffect, useRef, useCallback, useMemo, memo,
-  createContext, useContext, Suspense,
+  createContext, useContext, Suspense, Component,
 } from "react";
 import {
   motion, AnimatePresence, useReducedMotion,
@@ -42,11 +44,10 @@ import {
   Search, Moon, Sun, Send, Loader2, Quote, Calendar, Clock,
   Check, Zap, Award, Users, TrendingUp, Download, Rocket,
   Target, Eye, Layers, Globe, Lock, Briefcase, GraduationCap,
-  Code, Sigma, Crown, Shuffle, RotateCcw,
+  Code, Sigma, Crown, Github, Linkedin, Shuffle, RotateCcw,
   Orbit, Box, Gauge, ZoomIn, SlidersHorizontal, ExternalLink,
   FileText, Cookie,
 } from "lucide-react";
-
 
 /* ══════════════════════════════════════════════════════════════════════════
    UTILITIES
@@ -381,7 +382,8 @@ const commandItems = [
   { label: "Book a Call", icon: Calendar, action: "#contact", group: "Actions" },
   { label: "Send an Email", icon: Mail, action: "mailto:hello@omar.dev", group: "Actions" },
   { label: "Toggle Theme", icon: Sun, action: "theme", group: "Actions" },
-
+  { label: "View GitHub", icon: Github, action: "https://github.com", group: "Social" },
+  { label: "View LinkedIn", icon: Linkedin, action: "https://linkedin.com", group: "Social" },
   { label: "View Twitter / X", icon: XLogo, action: "https://x.com", group: "Social" },
 ];
 
@@ -532,7 +534,7 @@ function GlobalStyles() {
       /* ── fields ── */
       .field {
         width: 100%; border-radius: 0.8rem; border: 1px solid var(--line);
-        background: var(--field); padding: 0.95rem 1.15rem; font-size: 1rem;
+        background: var(--field); padding: 0.8rem 1rem; font-size: 0.875rem;
         color: var(--tx-1); outline: none;
         transition: border-color 0.2s, box-shadow 0.2s;
       }
@@ -578,7 +580,7 @@ function GlobalStyles() {
         display: flex; align-items: center; justify-content: center;
         background: rgba(19,155,253,0.04);
       }
-      .cursor-label { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      .cursor-label { font-size: 8px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
         color: var(--brand-ink); opacity: 0; white-space: nowrap; font-family: "JetBrains Mono", monospace; }
 
       /* ── animated conic border ── */
@@ -695,7 +697,7 @@ function GlobalStyles() {
    PRIMITIVES
 ══════════════════════════════════════════════════════════════════════════ */
 function Container({ children, className = "" }) {
-  return <div className={cn("mx-auto w-full max-w-[1750px] px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-20", className)}>{children}</div>;
+  return <div className={cn("mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-16 xl:px-20", className)}>{children}</div>;
 }
 function Reveal({ children, className = "", delay = 0, variant = "up" }) {
   const reduce = useReducedMotion();
@@ -708,7 +710,7 @@ function Reveal({ children, className = "", delay = 0, variant = "up" }) {
 }
 function Eyebrow({ children }) {
   return (
-    <p className="tx-brand mb-3.5 inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.28em] md:text-[13px]">
+    <p className="tx-brand mb-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em]">
       <span className="h-px w-6 bg-[#139BFD]/60" />
       {children}
     </p>
@@ -719,8 +721,8 @@ function SectionHeading({ eyebrow, title, desc, align = "center", className = ""
   return (
     <Reveal className={cn("mb-16 lg:mb-20", center && "text-center", className)}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="font-display tx-1 text-balance text-4xl font-bold tracking-[-0.02em] md:text-5xl lg:text-6xl lg:leading-[1.05]">{title}</h2>
-      {desc && <p className={cn("tx-2 mt-6 text-pretty text-base leading-relaxed md:text-lg", center ? "mx-auto max-w-3xl" : "max-w-3xl")}>{desc}</p>}
+      <h2 className="font-display tx-1 text-balance text-4xl font-bold tracking-[-0.02em] md:text-5xl lg:text-[3.25rem] lg:leading-[1.05]">{title}</h2>
+      {desc && <p className={cn("tx-2 mt-6 text-pretty text-sm leading-relaxed md:text-base", center ? "mx-auto max-w-2xl" : "max-w-2xl")}>{desc}</p>}
     </Reveal>
   );
 }
@@ -843,7 +845,7 @@ function RippleButton({ children, href, onClick, className = "", variant = "prim
       disabled={href ? undefined : disabled}
       onClick={handleClick}
       className={cn(
-        "group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-8 py-4 text-base font-semibold transition-all duration-300",
+        "group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3.5 text-sm font-semibold transition-all duration-300",
         variant === "primary" ? "btn-primary" : "btn-ghost",
         className
       )}
@@ -996,7 +998,7 @@ function CustomCursor() {
 /* ══════════════════════════════════════════════════════════════════════════
    3D — SHARED INFRASTRUCTURE
 ══════════════════════════════════════════════════════════════════════════ */
-class SceneErrorBoundary extends (require("react").Component) {
+class SceneErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { error: false }; }
   static getDerivedStateFromError() { return { error: true }; }
   componentDidCatch() {}
@@ -1145,7 +1147,7 @@ function ParticleField({ count = 500, color = "#139BFD", visible = true, speed =
   return (
     <points ref={ref} visible={visible}>
       <bufferGeometry>
-        <bufferAttribute attach="attributes-position" count={points.length / 3} array={points} itemSize={3} />
+        <bufferAttribute attach="attributes-position" args={[points, 3]} />
       </bufferGeometry>
       <pointsMaterial size={0.02} color={color} sizeAttenuation transparent opacity={0.7} />
     </points>
@@ -1213,9 +1215,9 @@ function HeroSceneConsole({ cfg, setCfg, onReset }) {
     { key: "dist", min: 4.5, max: 10, step: 0.1, label: "Zoom", icon: ZoomIn, fmt: (v) => v.toFixed(1) },
   ];
   return (
-    <div className="relative z-10 border-t border-[#139BFD]/15 bg-[#070c22]/90 px-5 py-4">
+    <div className="relative z-10 border-t border-[#139BFD]/15 bg-[#070c22]/90 px-4 py-3">
       <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#6fbaff]/80">
+        <span className="mr-1 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-[#6fbaff]/70">
           <SlidersHorizontal size={11} /> Scene
         </span>
         {toggles.map(({ key, icon: Icon, label }) => (
@@ -1225,7 +1227,7 @@ function HeroSceneConsole({ cfg, setCfg, onReset }) {
             aria-pressed={cfg[key]}
             title={`Toggle ${label.toLowerCase()}`}
             className={cn(
-              "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
+              "flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold transition-all",
               cfg[key]
                 ? "border-[#139BFD]/60 bg-[#139BFD]/20 text-[#6fbaff]"
                 : "border-white/10 bg-white/[0.03] text-slate-500 hover:text-slate-300"
@@ -1237,7 +1239,7 @@ function HeroSceneConsole({ cfg, setCfg, onReset }) {
         <button
           onClick={() => setCfg((c) => ({ ...c, palette: (c.palette + 1) % HERO_PALETTES.length }))}
           title="Cycle scene palette"
-          className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-semibold text-slate-300 transition-all hover:border-[#139BFD]/50"
+          className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold text-slate-300 transition-all hover:border-[#139BFD]/50"
         >
           <Shuffle size={11} />
           <span className="h-2 w-2 rounded-full" style={{ background: pal.core }} />
@@ -1246,7 +1248,7 @@ function HeroSceneConsole({ cfg, setCfg, onReset }) {
         <button
           onClick={onReset}
           title="Reset scene"
-          className="ml-auto flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-semibold text-slate-400 transition-all hover:border-[#f87171]/50 hover:text-[#f87171]"
+          className="ml-auto flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold text-slate-400 transition-all hover:border-[#f87171]/50 hover:text-[#f87171]"
         >
           <RotateCcw size={11} /> Reset
         </button>
@@ -1254,7 +1256,7 @@ function HeroSceneConsole({ cfg, setCfg, onReset }) {
       <div className="grid grid-cols-3 gap-3">
         {sliders.map(({ key, min, max, step, label, icon: Icon, fmt }) => (
           <label key={key} className="block">
-            <span className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="mb-1 flex items-center justify-between text-[9px] font-semibold uppercase tracking-wider text-slate-500">
               <span className="flex items-center gap-1"><Icon size={10} /> {label}</span>
               <span className="font-mono2 text-[#6fbaff]">{fmt(cfg[key])}</span>
             </span>
@@ -1272,77 +1274,33 @@ function HeroSceneConsole({ cfg, setCfg, onReset }) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   3D — SKILLS ORB (Gyroscope Rings & Geodesic Core)
+   3D — SKILLS ORB
 ══════════════════════════════════════════════════════════════════════════ */
 function SkillsOrbScene() {
-  const groupRef = useRef();
-  const outerRingRef = useRef();
-  const midRingRef = useRef();
-  const innerRingRef = useRef();
-  const coreRef = useRef();
+  const ref = useRef();
   const { pointer } = useThree();
   const t = useAnimTime(1);
   useFrame(() => {
-    const elapsed = t.current;
-    if (groupRef.current) {
-      groupRef.current.rotation.y += (pointer.x * 0.25 - groupRef.current.rotation.y) * 0.05;
-      groupRef.current.rotation.x += (-pointer.y * 0.2 - groupRef.current.rotation.x) * 0.05;
-    }
-    if (outerRingRef.current) {
-      outerRingRef.current.rotation.x = Math.PI / 3 + elapsed * 0.35;
-      outerRingRef.current.rotation.y = elapsed * 0.22;
-    }
-    if (midRingRef.current) {
-      midRingRef.current.rotation.y = Math.PI / 4 - elapsed * 0.45;
-      midRingRef.current.rotation.z = Math.PI / 5 + elapsed * 0.28;
-    }
-    if (innerRingRef.current) {
-      innerRingRef.current.rotation.x = Math.PI / 2 - elapsed * 0.6;
-      innerRingRef.current.rotation.z = -Math.PI / 6 - elapsed * 0.38;
-    }
-    if (coreRef.current) {
-      coreRef.current.rotation.y = elapsed * 0.25;
-      const pulse = 1 + Math.sin(elapsed * 2.2) * 0.04;
-      coreRef.current.scale.set(pulse, pulse, pulse);
-    }
+    if (!ref.current) return;
+    ref.current.rotation.y = t.current * 0.3 + pointer.x * 0.2;
+    ref.current.rotation.x = t.current * 0.15 - pointer.y * 0.15;
   });
   return (
     <>
-      <ambientLight intensity={0.45} />
-      <pointLight position={[4, 4, 4]} intensity={1.5} color="#139BFD" />
-      <pointLight position={[-4, -3, 3]} intensity={0.9} color="#8b5cf6" />
-      <Float speed={1.6} rotationIntensity={0.25} floatIntensity={0.5}>
-        <group ref={groupRef}>
-          <mesh ref={coreRef}>
-            <icosahedronGeometry args={[0.72, 1]} />
-            <meshStandardMaterial
-              color="#0d1330"
-              emissive="#139BFD"
-              emissiveIntensity={0.45}
-              metalness={0.85}
-              roughness={0.15}
-              flatShading
-            />
-          </mesh>
-          <mesh scale={0.78}>
-            <icosahedronGeometry args={[0.72, 1]} />
-            <meshBasicMaterial color="#22d3ee" wireframe transparent opacity={0.4} />
-          </mesh>
-          <mesh ref={outerRingRef} rotation={[Math.PI / 3, 0, 0]}>
-            <torusGeometry args={[1.48, 0.022, 16, 100]} />
-            <meshStandardMaterial color="#139BFD" emissive="#139BFD" emissiveIntensity={0.6} toneMapped={false} />
-          </mesh>
-          <mesh ref={midRingRef} rotation={[0, Math.PI / 4, Math.PI / 5]}>
-            <torusGeometry args={[1.22, 0.016, 12, 72]} />
-            <meshBasicMaterial color="#8b5cf6" wireframe transparent opacity={0.65} />
-          </mesh>
-          <mesh ref={innerRingRef} rotation={[Math.PI / 2, -Math.PI / 6, 0]}>
-            <torusGeometry args={[0.98, 0.018, 16, 80]} />
-            <meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={0.55} toneMapped={false} />
-          </mesh>
-          <Sparkles3D count={38} scale={3.6} size={2.2} speed={0.4} color="#22d3ee" />
-        </group>
-      </Float>
+      <ambientLight intensity={0.4} />
+      <pointLight position={[3, 3, 3]} intensity={1.3} color="#139BFD" />
+      <pointLight position={[-3, -2, 2]} intensity={0.7} color="#8b5cf6" />
+      <group ref={ref}>
+        <mesh>
+          <torusKnotGeometry args={[1.15, 0.28, 128, 20]} />
+          <meshStandardMaterial color="#139BFD" emissive="#139BFD" emissiveIntensity={0.35} wireframe />
+        </mesh>
+        <mesh scale={0.62}>
+          <sphereGeometry args={[1, 32, 32]} />
+          <MeshDistortMaterial color="#0d1330" distort={0.4} speed={1.5} metalness={0.9} roughness={0.1} emissive="#22d3ee" emissiveIntensity={0.3} />
+        </mesh>
+        <Sparkles3D count={34} scale={3.4} size={2.4} speed={0.4} color="#22d3ee" />
+      </group>
       <TouchScrollFix />
     </>
   );
@@ -1393,8 +1351,8 @@ function buildCubeData() {
   const turn = (state, m) => state.map((s) => {
     const coord = m.axis === "x" ? s.p[0] : m.axis === "y" ? s.p[1] : s.p[2];
     if (Math.round(coord) !== m.layer) return { p: [...s.p], q: [...s.q] };
-    _cv.set(...s.p).applyAxisAngle(AXIS_VEC[m.axis], m.dir * Math.PI / 2);
-    _bq.set(...s.q);
+    _cv.set(s.p[0], s.p[1], s.p[2]).applyAxisAngle(AXIS_VEC[m.axis], m.dir * Math.PI / 2);
+    _bq.set(s.q[0], s.q[1], s.q[2], s.q[3]);
     _cq.setFromAxisAngle(AXIS_VEC[m.axis], m.dir * Math.PI / 2).multiply(_bq);
     return {
       p: [Math.round(_cv.x), Math.round(_cv.y), Math.round(_cv.z)],
@@ -1435,12 +1393,12 @@ function RubiksCubeScene({ progress, isLight, reduce, dotRefs, percentRef, hintR
       const coord = move.axis === "x" ? s.p[0] : move.axis === "y" ? s.p[1] : s.p[2];
       const inLayer = Math.round(coord) === move.layer && local > 0;
       if (inLayer) {
-        _cv.set(...s.p).applyAxisAngle(AXIS_VEC[move.axis], angle);
-        _bq.set(...s.q);
+        _cv.set(s.p[0], s.p[1], s.p[2]).applyAxisAngle(AXIS_VEC[move.axis], angle);
+        _bq.set(s.q[0], s.q[1], s.q[2], s.q[3]);
         _cq.setFromAxisAngle(AXIS_VEC[move.axis], angle).multiply(_bq);
       } else {
-        _cv.set(...s.p);
-        _cq.set(...s.q);
+        _cv.set(s.p[0], s.p[1], s.p[2]);
+        _cq.set(s.q[0], s.q[1], s.q[2], s.q[3]);
       }
       mesh.position.set(_cv.x * 1.04, _cv.y * 1.04, _cv.z * 1.04);
       mesh.quaternion.copy(_cq);
@@ -1508,7 +1466,7 @@ const RubiksCubeSection = memo(function RubiksCubeSection({ isLight }) {
           <h2 className="font-display tx-1 text-3xl font-bold tracking-tight md:text-4xl lg:text-5xl">
             Every project is a puzzle <span className="gradient-text">worth solving.</span>
           </h2>
-          <p ref={hintRef} className="tx-3 mt-3 text-base transition-opacity duration-300">Keep scrolling to watch it resolve.</p>
+          <p ref={hintRef} className="tx-3 mt-3 text-sm transition-opacity duration-300">Keep scrolling to watch it resolve.</p>
         </div>
         <div className="relative h-[min(74vw,420px)] w-[min(88vw,460px)]" data-cursor-label="Scroll">
           <Scene3D
@@ -1548,7 +1506,7 @@ const RubiksCubeSection = memo(function RubiksCubeSection({ isLight }) {
             <div className="h-1 w-36 overflow-hidden rounded-full bg-[var(--line)]">
               <div ref={barRef} className="h-full w-full origin-left bg-gradient-to-r from-[#139BFD] via-[#22d3ee] to-[#8b5cf6]" style={{ transform: "scaleX(0)" }} />
             </div>
-            <span ref={percentRef} className="font-mono2 tx-brand text-sm font-bold tabular-nums">0%</span>
+            <span ref={percentRef} className="font-mono2 tx-brand text-xs font-bold tabular-nums">0%</span>
           </div>
         </div>
       </div>
@@ -1590,7 +1548,7 @@ function HorizontalScrollSection({ children, height = "400vh", count = 6 }) {
           <div className="h-1 w-40 overflow-hidden rounded-full bg-[var(--line)]">
             <motion.div style={{ scaleX: scrollYProgress }} className="h-full w-full origin-left bg-gradient-to-r from-[#139BFD] to-[#22d3ee]" />
           </div>
-          <motion.span className="font-mono2 tx-brand text-sm font-bold">{indexText}</motion.span>
+          <motion.span className="font-mono2 tx-brand text-xs font-bold">{indexText}</motion.span>
         </div>
       </div>
     </section>
@@ -1726,11 +1684,11 @@ function Modal({ open, onOpenChange, title, children, wide = false }) {
           aria-describedby={undefined}
           className={cn(
             "modal-content bd surface fixed left-1/2 top-1/2 z-[121] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border shadow-2xl shadow-black/40",
-            wide ? "max-w-4xl" : "max-w-2xl"
+            wide ? "max-w-3xl" : "max-w-xl"
           )}
         >
           <div className="bd flex items-center justify-between gap-4 border-b px-6 py-4">
-            <Dialog.Title className="font-display tx-1 text-xl font-bold md:text-2xl">{title}</Dialog.Title>
+            <Dialog.Title className="font-display tx-1 text-lg font-bold">{title}</Dialog.Title>
             <Dialog.Close asChild>
               <button aria-label="Close dialog" className="bd tx-3 flex h-8 w-8 items-center justify-center rounded-full border transition-colors hover:border-[#f87171]/50 hover:text-[#f87171]">
                 <X size={16} />
@@ -1840,7 +1798,8 @@ function Navbar({ onCmdOpen }) {
   }, []);
   const go = (id) => (e) => { e.preventDefault(); setOpen(false); scrollToSection(id); };
   const socials = [
-  
+    { Comp: Github, href: "https://github.com", label: "GitHub" },
+    { Comp: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
     { Comp: YoutubeMark, href: "https://youtube.com", label: "YouTube" },
   ];
   return (
@@ -1852,7 +1811,10 @@ function Navbar({ onCmdOpen }) {
     >
       <Container className="flex items-center justify-between py-3.5">
         <a href="#home" onClick={go("home")} aria-label="Omar — home" className="flex items-center gap-2.5">
-          <Image src="/logo.png" width={70} height={70} alt="logo"/>
+          <Logo size={38} priority className="shadow-lg shadow-[#139BFD]/25" />
+          <span className="font-display tx-1 hidden text-sm font-semibold tracking-tight sm:block">
+            Omar<span className="tx-brand">.</span>
+          </span>
         </a>
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {navLinks.map((l) => {
@@ -1863,7 +1825,7 @@ function Navbar({ onCmdOpen }) {
                 href={`#${l.id}`}
                 onClick={go(l.id)}
                 aria-current={isActive ? "true" : undefined}
-                className={cn("relative rounded-full px-3.5 py-2 text-[15px] font-medium transition-colors", isActive ? "tx-1" : "tx-3 hover:text-[var(--tx-1)]")}
+                className={cn("relative rounded-full px-3 py-2 text-sm font-medium transition-colors", isActive ? "tx-1" : "tx-3 hover:text-[var(--tx-1)]")}
               >
                 {isActive && (
                   <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full border border-[#139BFD]/25 bg-[#139BFD]/[0.07]" transition={{ type: "spring", stiffness: 380, damping: 30 }} />
@@ -1886,7 +1848,7 @@ function Navbar({ onCmdOpen }) {
             </a>
           ))}
           <Magnetic>
-            <RippleButton href="#contact" onClick={go("contact")} className="!px-6 !py-2.5 text-sm">
+            <RippleButton href="#contact" onClick={go("contact")} className="!px-5 !py-2 text-xs">
               Hire Me <ArrowUpRight size={13} />
             </RippleButton>
           </Magnetic>
@@ -1924,7 +1886,7 @@ function SectionRail() {
     <nav aria-label="Section index" className="fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-3 xl:flex">
       {navLinks.map((l) => (
         <button key={l.id} onClick={() => scrollToSection(l.id)} aria-label={`Go to ${l.label}`} className="group relative flex items-center">
-          <span className="tx-3 pointer-events-none absolute right-6 whitespace-nowrap rounded-full border bd surface px-3 py-1 text-[11px] font-semibold uppercase tracking-widest opacity-0 transition-all duration-200 group-hover:opacity-100">
+          <span className="tx-3 pointer-events-none absolute right-6 whitespace-nowrap rounded-full border bd surface px-2.5 py-1 text-[9px] font-semibold uppercase tracking-widest opacity-0 transition-all duration-200 group-hover:opacity-100">
             {l.label}
           </span>
           <span className={cn("block rounded-full transition-all duration-300", active === l.id ? "h-6 w-2 bg-gradient-to-b from-[#139BFD] to-[#22d3ee] shadow-[0_0_10px_rgba(19,155,253,0.7)]" : "h-2 w-2 bg-[var(--line)] group-hover:bg-[#139BFD]/50")} />
@@ -1954,26 +1916,26 @@ function Hero() {
         <Glow color="#139BFD" className="left-[8%] top-[12%]" size={620} opacity={0.1} />
         <Glow color="#8b5cf6" className="bottom-[6%] right-[4%]" size={520} opacity={0.07} />
       </Parallax>
-      <Container className="relative z-10 grid items-center gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20">
+      <Container className="relative z-10 grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
         <div>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }} className="bd mb-6 inline-flex items-center gap-2 rounded-full border bg-[var(--field)] px-3.5 py-1.5 backdrop-blur-sm">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
-            <span className="tx-2 text-xs font-medium md:text-sm">Available for new projects</span>
+            <span className="tx-2 text-xs font-medium">Available for new projects</span>
           </motion.div>
-          <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2, ease: EASE }} className="font-display mb-6 text-6xl font-black leading-[0.92] tracking-[-0.03em] md:text-7xl lg:text-[5.75rem] xl:text-[6.5rem]">
+          <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2, ease: EASE }} className="font-display mb-6 text-6xl font-black leading-[0.92] tracking-[-0.03em] md:text-7xl lg:text-[5.5rem]">
             <span className="tx-1">I&apos;M </span>
             <span className="omar-wrap">
               <span className="omar-text">OMAR</span>
               <span className="shine-bar top" /> <span className="shine-bar mid" /> <span className="shine-bar bot" />
             </span>
           </motion.h1>
-          <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3 }} className="font-display tx-1 mb-8 text-2xl font-semibold md:text-3xl xl:text-4xl">
+          <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3 }} className="font-display tx-1 mb-8 text-2xl font-semibold md:text-3xl">
             A <span className="tx-brand">{roleText}<TypeCursor cursorStyle="|" cursorColor="#139BFD" /></span>
           </motion.h2>
-          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.4 }} className="tx-2 mb-10 max-w-2xl text-pretty text-base leading-relaxed md:text-lg xl:text-xl">
+          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.4 }} className="tx-2 mb-10 max-w-xl text-pretty text-base leading-relaxed md:text-lg">
             I design and engineer digital products end-to-end — brand systems, interfaces, and production-grade Next.js builds. One obsession: work that loads instantly and moves the needle.
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.5 }} className="flex flex-wrap items-center gap-4">
@@ -1988,28 +1950,28 @@ function Hero() {
               </RippleButton>
             </Magnetic>
           </motion.div>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.65 }} className="bd mt-14 grid max-w-2xl grid-cols-3 gap-8 border-t pt-8">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.65 }} className="bd mt-14 grid max-w-lg grid-cols-3 gap-6 border-t pt-8">
             {stats.slice(0, 3).map((s, i) => (
               <div key={i}>
-                <div className="font-display tx-1 text-3xl font-bold md:text-4xl"><Counter to={s.value} suffix={s.suffix} /></div>
-                <p className="tx-3 mt-1.5 text-xs uppercase tracking-wider md:text-sm">{s.label}</p>
+                <div className="font-display tx-1 text-2xl font-bold md:text-3xl"><Counter to={s.value} suffix={s.suffix} /></div>
+                <p className="tx-3 mt-1 text-xs uppercase tracking-wider">{s.label}</p>
               </div>
             ))}
           </motion.div>
         </div>
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.35, ease: EASE }} className="flex justify-center lg:justify-end">
-          <div className="w-full max-w-[660px]">
+          <div className="w-full max-w-[520px]">
             <div className="relative overflow-hidden rounded-2xl border border-[#139BFD]/25 bg-gradient-to-br from-[#0a1028] via-[#060A1C] to-[#0a1028] shadow-[0_30px_80px_-30px_rgba(19,155,253,0.35)]">
-              <div className="relative h-[340px] sm:h-[410px] lg:h-[460px]" data-cursor-label={isTouch ? "Auto orbit" : "Drag to orbit"}>
+              <div className="relative h-[320px] sm:h-[380px] lg:h-[400px]" data-cursor-label={isTouch ? "Auto orbit" : "Drag to orbit"}>
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle at 50% 40%, rgba(19,155,253,0.16) 0%, transparent 65%)" }} />
                 <Scene3D dpr={[1, 1.75]} camera={{ position: [0, 0, 7], fov: 45 }}>
                   <HeroScene cfg={cfg} controlsRef={controlsRef} interactive={!isTouch} particleCount={isSmall ? 260 : 520} />
                 </Scene3D>
                 <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-full border border-white/10 bg-[#060A1C]/70 px-2.5 py-1.5 backdrop-blur-sm">
                   <Logo size={18} />
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6fbaff]">Omar · Studio</span>
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#6fbaff]">Omar · Studio</span>
                 </div>
-                <div className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-white/10 bg-[#060A1C]/70 px-3 py-1 text-[11px] uppercase tracking-widest text-slate-300 backdrop-blur-sm">
+                <div className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-white/10 bg-[#060A1C]/70 px-2.5 py-1 text-[9px] uppercase tracking-widest text-slate-400 backdrop-blur-sm">
                   {isTouch ? "Auto-orbiting · console below" : "Drag to orbit · sliders below"}
                 </div>
               </div>
@@ -2068,30 +2030,30 @@ function Services() {
         <div className="mb-16 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <Reveal>
             <Eyebrow>What I Do</Eyebrow>
-            <h2 className="font-display tx-1 max-w-3xl text-balance text-4xl font-bold tracking-[-0.02em] md:text-5xl lg:text-6xl">
+            <h2 className="font-display tx-1 max-w-2xl text-balance text-4xl font-bold tracking-[-0.02em] md:text-5xl lg:text-6xl">
               Services built for <span className="gradient-text">modern brands</span>.
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
-            <p className="tx-2 max-w-md text-base leading-relaxed md:text-lg">From strategy to shipping, everything is delivered with obsessive attention to detail.</p>
+            <p className="tx-2 max-w-sm text-sm leading-relaxed">From strategy to shipping, everything is delivered with obsessive attention to detail.</p>
           </Reveal>
         </div>
-        <motion.div initial="hidden" whileInView="visible" viewport={VIEWPORT} variants={stagger} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <motion.div initial="hidden" whileInView="visible" viewport={VIEWPORT} variants={stagger} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((s, i) => (
             <motion.div key={i} variants={fadeUp} whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 300, damping: 22 }}>
-              <SpotlightCard className="h-full p-8" accent={s.accent}>
-                <div className="mb-10 flex h-12 w-12 items-center justify-center rounded-xl transition-all duration-300 group-hover/spot:scale-110" style={{ background: `${s.accent}22`, color: s.accent }}>
-                  <s.icon className="h-6 w-6" strokeWidth={1.8} />
+              <SpotlightCard className="h-full p-6" accent={s.accent}>
+                <div className="mb-10 flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300 group-hover/spot:scale-110" style={{ background: `${s.accent}22`, color: s.accent }}>
+                  <s.icon className="h-5 w-5" strokeWidth={1.8} />
                 </div>
-                <h3 className="font-display tx-1 mb-1.5 text-xl font-bold">{s.title}</h3>
-                <p className="tx-3 mb-3 text-xs font-semibold uppercase tracking-wider">{s.count}</p>
-                <p className="tx-2 text-sm leading-relaxed md:text-base">{s.desc}</p>
+                <h3 className="font-display tx-1 mb-1 text-base font-semibold">{s.title}</h3>
+                <p className="tx-3 mb-2 text-xs">{s.count}</p>
+                <p className="tx-2 text-xs leading-relaxed">{s.desc}</p>
                 <ArrowUpRight size={16} className="tx-3 absolute right-5 top-5 opacity-0 transition-all duration-300 group-hover/spot:-translate-y-0.5 group-hover/spot:translate-x-0.5 group-hover/spot:opacity-100" style={{ color: s.accent }} />
               </SpotlightCard>
             </motion.div>
           ))}
         </motion.div>
-        <motion.div initial="hidden" whileInView="visible" viewport={VIEWPORT} variants={stagger} className="mt-6 grid gap-6 md:grid-cols-2">
+        <motion.div initial="hidden" whileInView="visible" viewport={VIEWPORT} variants={stagger} className="mt-4 grid gap-4 md:grid-cols-2">
           {[
             { title: "25 Years of Experience", desc: "A quarter-century of consulting, design, and engineering — advising businesses across industries on how to sharpen their story and ship better products.", stat: "25+", label: "Years", accent: ACCENT.blue },
             { title: "1,000+ Satisfied Clients", desc: "Through disciplined process and honest communication, I've earned long-term trust from founders and teams across every timezone.", stat: "1k+", label: "Clients", accent: ACCENT.cyan },
@@ -2100,12 +2062,12 @@ function Services() {
               <SpotlightCard className="p-8 lg:p-10" accent={s.accent}>
                 <div className="flex items-start justify-between gap-6">
                   <div>
-                    <h3 className="font-display tx-1 mb-3 text-xl font-bold md:text-2xl">{s.title}</h3>
-                    <p className="tx-2 max-w-xl text-base leading-relaxed">{s.desc}</p>
+                    <h3 className="font-display tx-1 mb-3 text-lg font-bold md:text-xl">{s.title}</h3>
+                    <p className="tx-2 max-w-md text-sm leading-relaxed">{s.desc}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className="font-display text-3xl font-black md:text-4xl" style={{ color: s.accent }}>{s.stat}</div>
-                    <div className="tx-3 mt-1 text-xs uppercase tracking-widest">{s.label}</div>
+                    <div className="font-display text-2xl font-black md:text-3xl" style={{ color: s.accent }}>{s.stat}</div>
+                    <div className="tx-3 text-[10px] uppercase tracking-widest">{s.label}</div>
                   </div>
                 </div>
               </SpotlightCard>
@@ -2124,15 +2086,15 @@ function StatsStrip() {
   return (
     <section className="relative py-16 lg:py-20">
       <Container>
-        <motion.div initial="hidden" whileInView="visible" viewport={VIEWPORT} variants={stagger} className="grid grid-cols-2 gap-6 md:grid-cols-4">
+        <motion.div initial="hidden" whileInView="visible" viewport={VIEWPORT} variants={stagger} className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {stats.map((s, i) => (
             <motion.div key={i} variants={fadeUp} whileHover={{ y: -4 }}>
-              <SpotlightCard className="p-8 text-center" accent={[ACCENT.blue, ACCENT.cyan, ACCENT.violet, ACCENT.emerald][i]}>
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-[#139BFD]/10 text-[#139BFD] transition-all duration-300 group-hover/spot:bg-[#139BFD] group-hover/spot:text-white">
-                  <s.icon size={22} />
+              <SpotlightCard className="p-6 text-center" accent={[ACCENT.blue, ACCENT.cyan, ACCENT.violet, ACCENT.emerald][i]}>
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#139BFD]/10 text-[#139BFD] transition-all duration-300 group-hover/spot:bg-[#139BFD] group-hover/spot:text-white">
+                  <s.icon size={20} />
                 </div>
-                <div className="font-display tx-1 text-3xl font-black md:text-4xl"><Counter to={s.value} suffix={s.suffix} /></div>
-                <p className="tx-3 mt-2 text-xs uppercase tracking-widest">{s.label}</p>
+                <div className="font-display tx-1 text-2xl font-black md:text-3xl"><Counter to={s.value} suffix={s.suffix} /></div>
+                <p className="tx-3 mt-1 text-[10px] uppercase tracking-widest">{s.label}</p>
               </SpotlightCard>
             </motion.div>
           ))}
@@ -2162,10 +2124,10 @@ function SkillBar({ name, percent, icon: Icon, from = "#0b6fb8", to = "#139BFD" 
       <Tooltip.Trigger asChild>
         <div ref={ref} tabIndex={0} className="group cursor-help">
           <div className="mb-2.5 flex items-center justify-between">
-            <span className="tx-1 flex items-center gap-2.5 text-base font-medium">
-              {Icon && <Icon size={16} className="tx-brand" />}{name}
+            <span className="tx-1 flex items-center gap-2 text-sm font-medium">
+              {Icon && <Icon size={14} className="tx-brand" />}{name}
             </span>
-            <span className="font-mono2 tx-brand text-sm font-bold tabular-nums">{percent}%</span>
+            <span className="font-mono2 tx-brand text-xs font-bold tabular-nums">{percent}%</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--line)]">
             <motion.div
@@ -2196,7 +2158,7 @@ function Skills() {
         <Tooltip.Provider delayDuration={200}>
           <div className="grid gap-12 lg:grid-cols-3 lg:gap-16">
             <div className="flex justify-center lg:sticky lg:top-28 lg:justify-start lg:self-start">
-              <div className="relative h-[340px] w-[340px] xl:h-[380px] xl:w-[380px]" data-cursor-label="Orb">
+              <div className="relative h-[280px] w-[280px]" data-cursor-label="Orb">
                 <Scene3D dpr={[1, 1.5]}>
                   <SkillsOrbScene />
                 </Scene3D>
@@ -2207,8 +2169,8 @@ function Skills() {
               { label: "Development Skills", data: devSkills, icon: Code2, from: "#0b6fb8", to: "#22d3ee" },
             ].map((col) => (
               <motion.div key={col.label} initial="hidden" whileInView="visible" viewport={VIEWPORT} variants={stagger}>
-                <h3 className="font-display tx-1 mb-8 flex items-center gap-3 text-xl font-bold md:text-2xl">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#139BFD]/15 text-[#139BFD]"><col.icon size={18} /></span>
+                <h3 className="font-display tx-1 mb-8 flex items-center gap-3 text-lg font-bold">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#139BFD]/15 text-[#139BFD]"><col.icon size={16} /></span>
                   {col.label}
                 </h3>
                 <div className="space-y-6">
@@ -2231,7 +2193,7 @@ function Manifesto() {
     <section className="relative py-28 lg:py-36">
       <Container>
         <Eyebrow>Philosophy</Eyebrow>
-        <TextMaskReveal className="font-display max-w-6xl text-3xl font-bold leading-[1.22] tracking-tight md:text-4xl lg:text-5xl xl:text-[3.35rem]">
+        <TextMaskReveal className="font-display max-w-4xl text-3xl font-bold leading-[1.25] tracking-tight md:text-4xl lg:text-[2.9rem]">
           Great products are not decorated — they are engineered. I merge design intuition with technical rigor to ship experiences that feel inevitable, load instantly, and convert quietly.
         </TextMaskReveal>
       </Container>
@@ -2251,12 +2213,12 @@ function Showcase() {
           <motion.div initial="hidden" whileInView="visible" viewport={VIEWPORT} variants={stagger} className="space-y-4">
             {portfolioCards.map((c, i) => (
               <motion.div key={i} variants={fadeUp} whileHover={{ x: 6 }}>
-                <SpotlightCard className="p-7 lg:p-8" accent={[ACCENT.blue, ACCENT.violet, ACCENT.cyan][i]}>
+                <SpotlightCard className="p-6 lg:p-7" accent={[ACCENT.blue, ACCENT.violet, ACCENT.cyan][i]}>
                   <div className="flex items-start gap-5">
-                    <span className="font-mono2 text-3xl font-black text-[#139BFD]">{c.num}</span>
+                    <span className="font-mono2 text-2xl font-black text-[#139BFD]">{c.num}</span>
                     <div>
-                      <h3 className="font-display tx-1 mb-2 text-lg font-bold md:text-xl">{c.title}</h3>
-                      <p className="tx-2 text-base leading-relaxed">{c.desc}</p>
+                      <h3 className="font-display tx-1 mb-2 text-base font-bold md:text-lg">{c.title}</h3>
+                      <p className="tx-2 text-sm leading-relaxed">{c.desc}</p>
                     </div>
                   </div>
                 </SpotlightCard>
@@ -2267,11 +2229,11 @@ function Showcase() {
             <Parallax strength={30}>
               <TiltCard3D intensity={10}>
                 <div className="relative overflow-hidden rounded-2xl border border-[#139BFD]/20" data-cursor-label="Hello">
-                  <SmartImage src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1000&q=80" alt="Portrait of Omar" className="h-[520px] w-full object-cover grayscale transition-all duration-700 hover:scale-[1.02] hover:grayscale-0" />
+                  <SmartImage src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1000&q=80" alt="Portrait of Omar" className="h-[440px] w-full object-cover grayscale transition-all duration-700 hover:scale-[1.02] hover:grayscale-0" />
                   <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060A1C]/60 via-transparent to-transparent" />
                   <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/10 bg-[#060A1C]/70 px-3 py-1.5 backdrop-blur-sm">
                     <Logo size={20} />
-                    <span className="text-xs font-semibold uppercase tracking-widest text-[#6fbaff]">Omar · est. 2001</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-widest text-[#6fbaff]">Omar · est. 2001</span>
                   </div>
                 </div>
               </TiltCard3D>
@@ -2294,15 +2256,15 @@ function HorizontalGallery() {
       </Container>
       <HorizontalScrollSection height="400vh" count={horizontalGallery.length}>
         {horizontalGallery.map((p, i) => (
-          <TiltCard3D key={i} intensity={8} className="w-[82vw] shrink-0 sm:w-[460px] lg:w-[540px]">
-            <div className="group relative h-[500px] overflow-hidden rounded-2xl border border-[#139BFD]/20 bg-[#0d1330]" data-cursor-label="Scroll">
+          <TiltCard3D key={i} intensity={8} className="w-[82vw] shrink-0 sm:w-[440px] lg:w-[500px]">
+            <div className="group relative h-[480px] overflow-hidden rounded-2xl border border-[#139BFD]/20 bg-[#0d1330]" data-cursor-label="Scroll">
               <SmartImage src={p.img} alt={p.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050816] via-[#050816]/40 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6 lg:p-8">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#6fbaff]">{p.tag}</p>
-                <h3 className="font-display text-2xl font-bold text-white md:text-3xl">{p.title}</h3>
+                <p className="mb-2 text-[10px] uppercase tracking-widest text-[#6fbaff]">{p.tag}</p>
+                <h3 className="font-display text-2xl font-bold text-white">{p.title}</h3>
               </div>
-              <span className="font-mono2 absolute right-5 top-5 text-sm font-bold text-white/50">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-mono2 absolute right-5 top-5 text-xs font-bold text-white/40">{String(i + 1).padStart(2, "0")}</span>
             </div>
           </TiltCard3D>
         ))}
@@ -2369,7 +2331,7 @@ const VideoShowcase = memo(function VideoShowcase() {
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}
           aria-label={isPlaying ? "Pause showreel" : "Play showreel"}
           data-cursor-label={isPlaying ? "Pause" : "Play"}
-          className="group relative mx-auto aspect-video max-w-6xl overflow-hidden rounded-2xl border border-[#139BFD]/20 bg-[#0d1330]"
+          className="group relative mx-auto aspect-video max-w-5xl overflow-hidden rounded-2xl border border-[#139BFD]/20 bg-[#0d1330]"
         >
           {failed ? (
             <SmartImage src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1600&q=80" alt="Showreel poster" className="absolute inset-0 h-full w-full object-cover" />
@@ -2395,10 +2357,10 @@ const VideoShowcase = memo(function VideoShowcase() {
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050816] via-[#050816]/60 to-transparent p-6 lg:p-8">
             <div className="flex items-end justify-between">
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#6fbaff]">
+                <p className="mb-2 text-[10px] uppercase tracking-widest text-[#6fbaff]">
                   {failed ? "Showreel offline — poster shown" : isPlaying ? "Now Playing" : canHover ? "Hover to Play" : "Tap to Play"}
                 </p>
-                <h3 className="font-display text-2xl font-bold text-white md:text-3xl">Creative Process in Motion</h3>
+                <h3 className="font-display text-xl font-bold text-white md:text-2xl">Creative Process in Motion</h3>
               </div>
               <div className="hidden items-center gap-2 text-xs text-slate-400 md:flex">
                 <span className={cn("h-2 w-2 rounded-full", isPlaying ? "animate-pulse bg-red-500" : "bg-slate-500")} />
@@ -2427,35 +2389,27 @@ function ExperienceTimeline() {
       <Glow color="#139BFD" className="right-[6%] top-[16%]" size={440} opacity={0.06} />
       <Container className="relative z-10">
         <SectionHeading eyebrow="Journey" title="Experience That Compounds" desc="Two decades of building, designing, and leading — one chapter at a time." />
-        <div ref={wrapRef} className="relative mx-auto max-w-5xl">
-          <div aria-hidden="true" className="absolute bottom-3 left-[23px] top-3 w-0.5 bg-[var(--line)] md:left-1/2 md:-translate-x-1/2" />
+        <div ref={wrapRef} className="relative mx-auto max-w-3xl">
+          <div aria-hidden="true" className="absolute bottom-2 left-[19px] top-2 w-px bg-[var(--line)] md:left-1/2 md:-translate-x-1/2" />
           <motion.div
             aria-hidden="true"
             style={{ scaleY }}
-            className="absolute bottom-3 left-[23px] top-3 w-0.5 origin-top bg-gradient-to-b from-[#139BFD] via-[#22d3ee] to-[#8b5cf6] shadow-[0_0_14px_rgba(19,155,253,0.7)] md:left-1/2 md:-translate-x-1/2"
+            className="absolute bottom-2 left-[19px] top-2 w-px origin-top bg-gradient-to-b from-[#139BFD] via-[#22d3ee] to-[#8b5cf6] shadow-[0_0_12px_rgba(19,155,253,0.6)] md:left-1/2 md:-translate-x-1/2"
           />
-          <div className="space-y-12">
+          <div className="space-y-10">
             {experienceTimeline.map((item, i) => {
               const Icon = item.icon;
               const right = i % 2 === 1;
               return (
                 <Reveal key={i} delay={i * 0.05}>
-                  <div className="relative grid grid-cols-[48px_1fr] items-start gap-5 md:grid-cols-[1fr_56px_1fr] md:items-center md:gap-8">
-                    <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-[#139BFD]/45 bg-[var(--surface)] text-[#139BFD] shadow-[0_0_24px_rgba(19,155,253,0.35)] md:col-start-2 md:mx-auto">
-                      <Icon size={18} />
+                  <div className={cn("relative flex items-start gap-6 md:items-center", right && "md:flex-row-reverse md:text-right")}>
+                    <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#139BFD]/40 bg-[var(--surface)] text-[#139BFD] shadow-[0_0_24px_rgba(19,155,253,0.35)] md:absolute md:left-1/2 md:-translate-x-1/2">
+                      <Icon size={16} />
                     </div>
-                    <SpotlightCard
-                      className={cn(
-                        "p-7 lg:p-8",
-                        right ? "md:col-start-1 md:row-start-1 md:text-right" : "md:col-start-3 md:row-start-1"
-                      )}
-                      accent={i % 2 ? ACCENT.cyan : ACCENT.blue}
-                    >
-                      <span className="tx-brand mb-2 inline-block rounded-full border border-[#139BFD]/25 bg-[#139BFD]/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest">
-                        {item.year}
-                      </span>
-                      <h3 className="font-display tx-1 mb-2.5 text-xl font-bold md:text-2xl">{item.title}</h3>
-                      <p className="tx-2 text-base leading-relaxed">{item.desc}</p>
+                    <SpotlightCard className={cn("flex-1 p-6", right ? "md:mr-[calc(50%+2rem)]" : "md:ml-[calc(50%+2rem)]")} accent={i % 2 ? ACCENT.cyan : ACCENT.blue}>
+                      <p className="tx-brand mb-1 text-[11px] font-semibold uppercase tracking-widest">{item.year}</p>
+                      <h3 className="font-display tx-1 mb-2 text-lg font-bold">{item.title}</h3>
+                      <p className="tx-2 text-sm leading-relaxed">{item.desc}</p>
                     </SpotlightCard>
                   </div>
                 </Reveal>
@@ -2463,21 +2417,21 @@ function ExperienceTimeline() {
             })}
           </div>
         </div>
-        <div className="mx-auto mt-16 grid max-w-5xl gap-6 md:grid-cols-2">
+        <div className="mt-16 grid gap-4 md:grid-cols-2">
           {resumeItems.map((r, i) => (
             <Reveal key={i} delay={0.1 + i * 0.05}>
-              <SpotlightCard className="h-full p-7 lg:p-8" accent={i ? ACCENT.violet : ACCENT.blue}>
+              <SpotlightCard className="p-6 lg:p-7" accent={i ? ACCENT.violet : ACCENT.blue}>
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <div>
-                    <p className="tx-brand text-xs font-semibold uppercase tracking-widest">{r.company}</p>
-                    <h3 className="font-display tx-1 mt-1.5 text-xl font-bold md:text-2xl">{r.role}</h3>
+                    <p className="tx-brand text-[11px] font-semibold uppercase tracking-widest">{r.company}</p>
+                    <h3 className="font-display tx-1 mt-1 text-lg font-bold">{r.role}</h3>
                   </div>
-                  <span className="bd tx-2 shrink-0 rounded-full border bg-[var(--field)] px-3.5 py-1.5 text-xs font-medium">{r.years}</span>
+                  <span className="bd tx-2 shrink-0 rounded-full border bg-[var(--field)] px-3 py-1 text-[11px] font-medium">{r.years}</span>
                 </div>
-                <p className="tx-2 mb-5 text-base leading-relaxed">{r.desc}</p>
+                <p className="tx-2 mb-4 text-sm leading-relaxed">{r.desc}</p>
                 <div className="flex flex-wrap gap-2">
                   {r.tags.map((t) => (
-                    <span key={t} className="rounded-full border border-[#139BFD]/20 bg-[#139BFD]/10 px-3 py-1 text-xs font-medium tx-brand">{t}</span>
+                    <span key={t} className="rounded-full border border-[#139BFD]/20 bg-[#139BFD]/10 px-2.5 py-1 text-[11px] font-medium tx-brand">{t}</span>
                   ))}
                 </div>
               </SpotlightCard>
@@ -2521,22 +2475,22 @@ function PortfolioGrid() {
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <SmartImage src={p.img} alt={p.title} className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-105" />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050816] via-[#050816]/30 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-7">
-                    <div className="mb-2.5 flex items-center gap-2.5">
-                      <span className="rounded-full border border-[#139BFD]/30 bg-[#139BFD]/15 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-[#6fbaff]">{p.tag}</span>
-                      <span className="text-xs text-slate-300">{p.year}</span>
+                  <div className="absolute inset-x-0 bottom-0 p-6">
+                    <div className="mb-2 flex items-center gap-2">
+                      <span className="rounded-full border border-[#139BFD]/30 bg-[#139BFD]/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#6fbaff]">{p.tag}</span>
+                      <span className="text-[11px] text-slate-400">{p.year}</span>
                     </div>
-                    <h3 className="font-display mb-1 text-2xl font-bold text-white">{p.title}</h3>
-                    <p className="text-base text-slate-300">{p.client}</p>
+                    <h3 className="font-display mb-1 text-xl font-bold text-white">{p.title}</h3>
+                    <p className="text-sm text-slate-400">{p.client}</p>
                   </div>
                 </div>
-                <div className="p-7">
-                  <p className="tx-2 mb-5 text-base leading-relaxed">{p.desc}</p>
+                <div className="p-6">
+                  <p className="tx-2 mb-4 text-sm leading-relaxed">{p.desc}</p>
                   <div className="flex flex-wrap items-center gap-2">
                     {p.stack.map((s) => (
-                      <span key={s} className="bd tx-2 rounded-full border bg-[var(--field)] px-3 py-1 text-xs font-medium">{s}</span>
+                      <span key={s} className="bd tx-2 rounded-full border bg-[var(--field)] px-2.5 py-1 text-[11px] font-medium">{s}</span>
                     ))}
-                    <span className="tx-brand ml-auto inline-flex items-center gap-1 text-sm font-semibold opacity-0 transition-opacity duration-300 group-hover/card:opacity-100">
+                    <span className="tx-brand ml-auto inline-flex items-center gap-1 text-xs font-semibold opacity-0 transition-opacity duration-300 group-hover/card:opacity-100">
                       Case study <ArrowUpRight size={13} />
                     </span>
                   </div>
@@ -2562,18 +2516,18 @@ function PortfolioGrid() {
               {project.results.map((r) => (
                 <div key={r.v} className="bd rounded-xl border bg-[var(--field)] p-3 text-center">
                   <div className="font-display tx-brand text-xl font-black md:text-2xl">{r.k}</div>
-                  <div className="tx-3 mt-1 text-xs uppercase tracking-wider">{r.v}</div>
+                  <div className="tx-3 mt-0.5 text-[10px] uppercase tracking-wider">{r.v}</div>
                 </div>
               ))}
             </div>
             <div className="space-y-5">
               <div>
-                <h4 className="tx-brand mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest"><Target size={14} /> The Challenge</h4>
-                <p className="tx-2 text-base leading-relaxed">{project.challenge}</p>
+                <h4 className="tx-brand mb-1.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest"><Target size={13} /> The Challenge</h4>
+                <p className="tx-2 text-sm leading-relaxed">{project.challenge}</p>
               </div>
               <div>
-                <h4 className="tx-brand mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest"><Layers size={14} /> The Approach</h4>
-                <p className="tx-2 text-base leading-relaxed">{project.approach}</p>
+                <h4 className="tx-brand mb-1.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest"><Layers size={13} /> The Approach</h4>
+                <p className="tx-2 text-sm leading-relaxed">{project.approach}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {project.stack.map((s) => (
@@ -2651,12 +2605,12 @@ function Testimonials() {
               <div key={i} className="min-w-0 flex-[0_0_100%] md:flex-[0_0_calc(50%_-_0.75rem)] lg:flex-[0_0_calc(33.333%_-_1rem)]">
                 <SpotlightCard className="h-full p-8" accent={[ACCENT.blue, ACCENT.violet, ACCENT.cyan, ACCENT.amber][i % 4]}>
                   <Quote size={28} className="mb-4 text-[#139BFD]/40" />
-                  <p className="tx-2 mb-6 text-base leading-relaxed md:text-lg">{t.quote}</p>
-                  <div className="flex items-center gap-3.5">
-                    <SmartImage src={t.avatar} alt={t.name} className="h-12 w-12 rounded-full object-cover" />
+                  <p className="tx-2 mb-6 text-base leading-relaxed">{t.quote}</p>
+                  <div className="flex items-center gap-3">
+                    <SmartImage src={t.avatar} alt={t.name} className="h-11 w-11 rounded-full object-cover" />
                     <div>
-                      <p className="tx-1 text-base font-semibold">{t.name}</p>
-                      <p className="tx-3 text-xs md:text-sm">{t.role}</p>
+                      <p className="tx-1 text-sm font-semibold">{t.name}</p>
+                      <p className="tx-3 text-xs">{t.role}</p>
                     </div>
                     <div className="ml-auto flex gap-0.5" aria-label={`${t.rating} out of 5 stars`}>
                       {Array.from({ length: t.rating }).map((_, idx) => (
@@ -2708,8 +2662,8 @@ function ProcessSteps() {
                     </div>
                     <span className="font-mono2 text-3xl font-black" style={{ color: `${step.accent}66` }}>{step.num}</span>
                   </div>
-                  <h3 className="font-display tx-1 mb-3 text-xl font-bold md:text-2xl">{step.title}</h3>
-                  <p className="tx-2 text-base leading-relaxed">{step.desc}</p>
+                  <h3 className="font-display tx-1 mb-3 text-lg font-bold">{step.title}</h3>
+                  <p className="tx-2 text-sm leading-relaxed">{step.desc}</p>
                 </SpotlightCard>
               </Reveal>
             );
@@ -2740,20 +2694,20 @@ function Pricing() {
                   )}
                   <SpotlightCard className={cn("h-full p-8", plan.highlighted && "ring-1 ring-[#139BFD]/30")} accent={plan.highlighted ? ACCENT.blue : [ACCENT.cyan, ACCENT.blue, ACCENT.violet][i]}>
                     {plan.highlighted && (
-                      <div className="absolute right-5 top-5 rounded-full bg-gradient-to-r from-[#0c86e2] to-[#0b6fb8] px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">Popular</div>
+                      <div className="absolute right-4 top-4 rounded-full bg-gradient-to-r from-[#0c86e2] to-[#0b6fb8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white">Popular</div>
                     )}
-                    <div className="mb-6 flex h-13 w-13 items-center justify-center rounded-xl bg-[#139BFD]/15 text-[#139BFD]">
-                      <Icon size={22} />
+                    <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-[#139BFD]/15 text-[#139BFD]">
+                      <Icon size={20} />
                     </div>
-                    <h3 className="font-display tx-1 mb-1.5 text-xl font-bold md:text-2xl">{plan.name}</h3>
-                    <p className="tx-2 mb-6 text-base">{plan.desc}</p>
+                    <h3 className="font-display tx-1 mb-1 text-lg font-bold">{plan.name}</h3>
+                    <p className="tx-2 mb-6 text-sm">{plan.desc}</p>
                     <div className="mb-6 flex items-end gap-2">
-                      <span className="font-display tx-1 text-4xl font-black md:text-5xl">{plan.price}</span>
-                      <span className="tx-3 pb-1.5 text-xs uppercase tracking-widest md:text-sm">/ {plan.period}</span>
+                      <span className="font-display tx-1 text-4xl font-black">{plan.price}</span>
+                      <span className="tx-3 pb-1 text-xs uppercase tracking-widest">/ {plan.period}</span>
                     </div>
-                    <ul className="mb-8 space-y-3.5">
+                    <ul className="mb-8 space-y-3">
                       {plan.features.map((f) => (
-                        <li key={f} className="tx-2 flex items-start gap-2.5 text-base">
+                        <li key={f} className="tx-2 flex items-start gap-2 text-sm">
                           <Check size={14} className="mt-0.5 shrink-0 text-[#34d399]" />
                           <span>{f}</span>
                         </li>
@@ -2786,19 +2740,19 @@ function FAQ() {
     <section id="faq" className="relative scroll-mt-28 py-32 lg:py-40">
       <Container>
         <SectionHeading eyebrow="FAQ" title="Questions, Answered" desc="Everything you might want to know before we start working together." />
-        <div className="mx-auto max-w-5xl">
-          <Accordion.Root type="single" collapsible className="space-y-4">
+        <div className="mx-auto max-w-3xl">
+          <Accordion.Root type="single" collapsible className="space-y-3">
             {faqs.map((f, i) => (
               <Accordion.Item key={i} value={`item-${i}`} className="glow-border-static card-shadow surface overflow-hidden rounded-2xl" style={{ "--spot": "#139BFD" }}>
                 <div className="relative z-10">
                   <Accordion.Header>
-                    <Accordion.Trigger className="group tx-1 flex w-full items-center justify-between gap-4 px-7 py-6 text-left text-base font-semibold transition-colors hover:text-[#139BFD] data-[state=open]:text-[#139BFD] md:text-lg">
+                    <Accordion.Trigger className="group tx-1 flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-sm font-semibold transition-colors hover:text-[#139BFD] data-[state=open]:text-[#139BFD]">
                       <span>{f.q}</span>
-                      <ChevronDown size={20} className="tx-3 shrink-0 transition-transform duration-300 group-data-[state=open]:rotate-180 group-data-[state=open]:text-[#139BFD]" />
+                      <ChevronDown size={18} className="tx-3 shrink-0 transition-transform duration-300 group-data-[state=open]:rotate-180 group-data-[state=open]:text-[#139BFD]" />
                     </Accordion.Trigger>
                   </Accordion.Header>
                   <Accordion.Content className="overflow-hidden data-[state=closed]:animate-[accordionUp_0.2s_ease-out] data-[state=open]:animate-[accordionDown_0.25s_ease-out]">
-                    <div className="tx-2 px-7 pb-6 text-base leading-relaxed">{f.a}</div>
+                    <div className="tx-2 px-6 pb-5 text-sm leading-relaxed">{f.a}</div>
                   </Accordion.Content>
                 </div>
               </Accordion.Item>
@@ -2837,16 +2791,16 @@ function Blog() {
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <SmartImage src={p.img} alt={p.title} className="h-full w-full object-cover transition-transform duration-700 group-hover/post:scale-105" />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050816]/70 to-transparent" />
-                  <span className="absolute left-5 top-5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-widest text-white" style={{ background: p.accent }}>{p.category}</span>
+                  <span className="absolute left-4 top-4 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white" style={{ background: p.accent }}>{p.category}</span>
                 </div>
-                <div className="p-7">
-                  <div className="tx-3 mb-3 flex items-center gap-3.5 text-xs">
-                    <span className="flex items-center gap-1.5"><Calendar size={13} />{p.date}</span>
-                    <span className="flex items-center gap-1.5"><Clock size={13} />{p.readTime}</span>
+                <div className="p-6">
+                  <div className="tx-3 mb-3 flex items-center gap-3 text-[11px]">
+                    <span className="flex items-center gap-1"><Calendar size={11} />{p.date}</span>
+                    <span className="flex items-center gap-1"><Clock size={11} />{p.readTime}</span>
                   </div>
-                  <h3 className="font-display tx-1 mb-2.5 text-xl font-bold transition-colors group-hover/post:text-[#139BFD]">{p.title}</h3>
-                  <p className="tx-2 mb-5 text-base leading-relaxed">{p.excerpt}</p>
-                  <span className="tx-brand inline-flex items-center gap-1.5 text-base font-semibold">
+                  <h3 className="font-display tx-1 mb-2 text-lg font-bold transition-colors group-hover/post:text-[#139BFD]">{p.title}</h3>
+                  <p className="tx-2 mb-4 text-sm leading-relaxed">{p.excerpt}</p>
+                  <span className="tx-brand inline-flex items-center gap-1 text-sm font-semibold">
                     Read more <ArrowRight size={14} className="transition-transform group-hover/post:translate-x-0.5" />
                   </span>
                 </div>
@@ -2871,7 +2825,7 @@ function Blog() {
             <h3 className="font-display tx-1 mb-5 text-2xl font-bold leading-tight md:text-3xl">{post.title}</h3>
             <div className="space-y-4">
               {post.content.map((para, i) => (
-                <p key={i} className={cn("text-base leading-relaxed", i === 0 ? "tx-1 text-lg font-medium" : "tx-2")}>{para}</p>
+                <p key={i} className={cn("text-sm leading-relaxed", i === 0 ? "tx-1 text-base font-medium" : "tx-2")}>{para}</p>
               ))}
             </div>
             <blockquote className="mt-6 border-l-2 border-[#139BFD] pl-4">
@@ -2907,9 +2861,9 @@ function Blog() {
 function FormField({ label, error, children }) {
   return (
     <label className="block">
-      <span className="tx-3 mb-2 block text-xs font-semibold uppercase tracking-widest">{label}</span>
+      <span className="tx-3 mb-2 block text-[11px] font-semibold uppercase tracking-widest">{label}</span>
       {children}
-      {error && <span className="mt-1.5 block text-sm text-red-400">{error}</span>}
+      {error && <span className="mt-1.5 block text-xs text-red-400">{error}</span>}
     </label>
   );
 }
@@ -2954,11 +2908,11 @@ function Contact() {
                     <it.icon size={18} />
                   </div>
                   <div>
-                    <p className="tx-3 text-xs uppercase tracking-widest">{it.label}</p>
+                    <p className="tx-3 text-[10px] uppercase tracking-widest">{it.label}</p>
                     {it.href ? (
-                      <a href={it.href} className="tx-1 text-base font-medium transition-colors hover:text-[#139BFD]">{it.value}</a>
+                      <a href={it.href} className="tx-1 text-sm font-medium transition-colors hover:text-[#139BFD]">{it.value}</a>
                     ) : (
-                      <p className="tx-1 text-base font-medium">{it.value}</p>
+                      <p className="tx-1 text-sm font-medium">{it.value}</p>
                     )}
                   </div>
                 </SpotlightCard>
@@ -3035,7 +2989,8 @@ function Footer() {
     reset();
   };
   const socials = [
-
+    { Comp: Github, href: "https://github.com", label: "GitHub" },
+    { Comp: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
     { Comp: XLogo, href: "https://x.com", label: "Twitter / X" },
     { Comp: YoutubeMark, href: "https://youtube.com", label: "YouTube" },
     { Comp: Mail, href: "mailto:hello@omar.dev", label: "Email" },
@@ -3052,7 +3007,7 @@ function Footer() {
               <Logo size={42} className="shadow-lg shadow-[#139BFD]/25" />
               <span className="font-display tx-1 text-base font-semibold tracking-tight">Omar<span className="tx-brand">.</span></span>
             </a>
-            <p className="tx-2 mb-6 max-w-sm text-base leading-relaxed">
+            <p className="tx-2 mb-6 max-w-xs text-sm leading-relaxed">
               Designing and building digital experiences that help brands stand out and convert.
             </p>
             <div className="flex items-center gap-2">
@@ -3064,28 +3019,28 @@ function Footer() {
             </div>
           </div>
           <div>
-            <h3 className="tx-3 mb-4 text-xs font-semibold uppercase tracking-widest md:text-sm">Explore</h3>
-            <ul className="space-y-3">
+            <h3 className="tx-3 mb-4 text-xs font-semibold uppercase tracking-widest">Explore</h3>
+            <ul className="space-y-2.5">
               {navLinks.slice(0, 5).map((l) => (
                 <li key={l.id}>
-                  <a href={`#${l.id}`} onClick={go(l.id)} className="tx-2 text-base transition-colors hover:text-[#139BFD]">{l.label}</a>
+                  <a href={`#${l.id}`} onClick={go(l.id)} className="tx-2 text-sm transition-colors hover:text-[#139BFD]">{l.label}</a>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h3 className="tx-3 mb-4 text-xs font-semibold uppercase tracking-widest md:text-sm">Services</h3>
-            <ul className="space-y-3">
+            <h3 className="tx-3 mb-4 text-xs font-semibold uppercase tracking-widest">Services</h3>
+            <ul className="space-y-2.5">
               {services.map((s) => (
                 <li key={s.title}>
-                  <a href="#services" onClick={go("services")} className="tx-2 text-base transition-colors hover:text-[#139BFD]">{s.title}</a>
+                  <a href="#services" onClick={go("services")} className="tx-2 text-sm transition-colors hover:text-[#139BFD]">{s.title}</a>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h3 className="tx-3 mb-4 text-xs font-semibold uppercase tracking-widest md:text-sm">Newsletter</h3>
-            <p className="tx-2 mb-4 text-base">Get design + dev insights, no spam.</p>
+            <h3 className="tx-3 mb-4 text-xs font-semibold uppercase tracking-widest">Newsletter</h3>
+            <p className="tx-2 mb-4 text-sm">Get design + dev insights, no spam.</p>
             <form onSubmit={handleSubmit(onSubmit)}>
               <div className="relative">
                 <input type="email" {...register("email")} placeholder="you@email.com" className="field !rounded-full !pr-12" autoComplete="email" />
@@ -3095,7 +3050,7 @@ function Footer() {
               </div>
               {errors.email && <p className="mt-2 text-xs text-red-400">{errors.email.message}</p>}
             </form>
-            <div className="tx-2 mt-6 space-y-2.5 text-base">
+            <div className="tx-2 mt-6 space-y-2 text-sm">
               <a href="mailto:hello@omar.dev" className="flex items-center gap-2 transition-colors hover:text-[#139BFD]"><Mail size={14} /> hello@omar.dev</a>
               <a href="tel:+14155550134" className="flex items-center gap-2 transition-colors hover:text-[#139BFD]"><Phone size={14} /> +1 (415) 555-0134</a>
               <span className="flex items-center gap-2"><MapPin size={14} /> Remote · Worldwide</span>
@@ -3103,11 +3058,11 @@ function Footer() {
           </div>
         </div>
         <div className="bd mt-14 flex flex-col items-center justify-between gap-4 border-t pt-8 md:flex-row">
-          <p className="tx-3 text-sm">© {new Date().getFullYear()} Omar. All rights reserved.</p>
-          <span className="bd tx-3 hidden items-center gap-1.5 rounded-full border bg-[var(--field)] px-3.5 py-1.5 text-xs font-medium md:flex">
-            <Box size={12} className="tx-brand" /> Built with Next.js · Three.js · R3F
+          <p className="tx-3 text-xs">© {new Date().getFullYear()} Omar. All rights reserved.</p>
+          <span className="bd tx-3 hidden items-center gap-1.5 rounded-full border bg-[var(--field)] px-3 py-1 text-[10px] font-medium md:flex">
+            <Box size={11} className="tx-brand" /> Built with Next.js · Three.js · R3F
           </span>
-          <div className="tx-3 flex items-center gap-5 text-sm">
+          <div className="tx-3 flex items-center gap-5 text-xs">
             {Object.entries(policies).map(([key, p]) => (
               <button key={key} onClick={() => setPolicy(key)} className="transition-colors hover:text-[#139BFD]">
                 {p.title.split(" ")[0]}
