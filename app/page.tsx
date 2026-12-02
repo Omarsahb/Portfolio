@@ -44,7 +44,7 @@ import {
   Search, Moon, Sun, Send, Loader2, Quote, Calendar, Clock,
   Check, Zap, Award, Users, TrendingUp, Download, Rocket,
   Target, Eye, Layers, Globe, Lock, Briefcase, GraduationCap,
-  Code, Sigma, Crown, Github, Linkedin, Shuffle, RotateCcw,
+  Code, Sigma, Crown, GitHub, Linkedin, Shuffle, RotateCcw,
   Orbit, Box, Gauge, ZoomIn, SlidersHorizontal, ExternalLink,
   FileText, Cookie,
 } from "lucide-react";
@@ -382,7 +382,7 @@ const commandItems = [
   { label: "Book a Call", icon: Calendar, action: "#contact", group: "Actions" },
   { label: "Send an Email", icon: Mail, action: "mailto:hello@omar.dev", group: "Actions" },
   { label: "Toggle Theme", icon: Sun, action: "theme", group: "Actions" },
-  { label: "View GitHub", icon: Github, action: "https://github.com", group: "Social" },
+  { label: "View GitHub", icon: GitHub, action: "https://github.com", group: "Social" },
   { label: "View LinkedIn", icon: Linkedin, action: "https://linkedin.com", group: "Social" },
   { label: "View Twitter / X", icon: XLogo, action: "https://x.com", group: "Social" },
 ];
@@ -1798,7 +1798,7 @@ function Navbar({ onCmdOpen }) {
   }, []);
   const go = (id) => (e) => { e.preventDefault(); setOpen(false); scrollToSection(id); };
   const socials = [
-    { Comp: Github, href: "https://github.com", label: "GitHub" },
+    { Comp: GitHub, href: "https://github.com", label: "GitHub" },
     { Comp: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
     { Comp: YoutubeMark, href: "https://youtube.com", label: "YouTube" },
   ];
@@ -2989,7 +2989,7 @@ function Footer() {
     reset();
   };
   const socials = [
-    { Comp: Github, href: "https://github.com", label: "GitHub" },
+    { Comp: GitHub, href: "https://github.com", label: "GitHub" },
     { Comp: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
     { Comp: XLogo, href: "https://x.com", label: "Twitter / X" },
     { Comp: YoutubeMark, href: "https://youtube.com", label: "YouTube" },
