@@ -2,7 +2,7 @@
 /* ══════════════════════════════════════════════════════════════════════════
    OMAR — Portfolio · Next.js App Router page
    ⚠ DEPLOY NOTE: save this file as app/page.js and DELETE app/page.tsx.
-   Next.js type-checks only .ts/.tsx — this JavaScript page builds as-is.
+   Next.js type-checks only .ts/.tsx — this JavaScript page builds as-is
    Logo: /assets/logo.png · 3D: three.js + @react-three/fiber + drei
    ══════════════════════════════════════════════════════════════════════════
    IMPORTS
